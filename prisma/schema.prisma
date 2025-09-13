@@ -1,0 +1,45 @@
+generator client {
+  provider = "prisma-client-js"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = "file:./dev.db"
+}
+
+enum Currency {
+  BRL
+}
+
+enum PaymentMethod {
+  CREDITO
+  DEBITO
+  PIX
+  DINHEIRO
+}
+
+model User {
+  id        String   @id @default(cuid())
+  phone String   @unique
+  name      String?
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+  transactions Transaction[]
+}
+
+model Transaction {
+  id            String   @id @default(cuid())
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  userId        String
+  description   String
+  amountCents   Int
+  currency      String   @default("BRL")
+  category      String?
+  paymentMethod PaymentMethod
+  occurredAt    DateTime
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([userId, occurredAt])
+}
